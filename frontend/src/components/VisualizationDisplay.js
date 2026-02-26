@@ -57,21 +57,9 @@ const VisualizationDisplay = () => {
 
   // Group visualizations by category
   const groupedViz = {
-    performance: visualizations.filter(v => 
-      v.name.includes('ROC') || 
-      v.name.includes('Precision-Recall') ||
-      v.name.includes('metrics')
-    ),
-    confusion: visualizations.filter(v => 
-      v.name.includes('confusion') || 
-      v.name.includes('Confusion')
-    ),
-    analysis: visualizations.filter(v => 
-      !v.name.includes('ROC') && 
-      !v.name.includes('confusion') &&
-      !v.name.includes('Precision-Recall') &&
-      !v.name.includes('metrics')
-    ),
+    performance: visualizations.filter(v => v.category === 'Performance'),
+    confusion: visualizations.filter(v => v.category === 'Confusion Matrix'),
+    analysis: visualizations.filter(v => v.category === 'Analysis'),
   };
 
   const ImageCard = ({ viz }) => (

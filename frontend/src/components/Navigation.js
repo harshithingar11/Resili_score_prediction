@@ -26,11 +26,53 @@ const Navigation = ({ healthStatus }) => {
   ];
 
   return (
-    <AppBar position="static" elevation={2}>
-      <Toolbar>
-        <Typography variant="h6" component="div" sx={{ flexGrow: 0, mr: 4, fontWeight: 700 }}>
-          ResiliScore
-        </Typography>
+    <AppBar 
+      position="static" 
+      elevation={0}
+      sx={{
+        background: 'rgba(255, 255, 255, 0.25)',
+        backdropFilter: 'blur(20px)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.4)',
+        boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+      }}
+    >
+      <Toolbar sx={{ py: 1 }}>
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            alignItems: 'center',
+            mr: 4,
+          }}
+        >
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mr: 1.5,
+              boxShadow: '0 4px 12px rgba(102, 126, 234, 0.4)',
+            }}
+          >
+            <AssessmentIcon sx={{ color: 'white', fontSize: 24 }} />
+          </Box>
+          <Typography 
+            variant="h5" 
+            component="div" 
+            sx={{ 
+              fontWeight: 800,
+              background: 'linear-gradient(135deg, #FFF 0%, #F0F0F0 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            ResiliScore
+          </Typography>
+        </Box>
 
         <Box sx={{ flexGrow: 1, display: 'flex', gap: 1 }}>
           {navItems.map((item) => (
@@ -41,14 +83,28 @@ const Navigation = ({ healthStatus }) => {
               color="inherit"
               startIcon={item.icon}
               sx={{
-                backgroundColor: location.pathname === item.path ? 'rgba(255, 255, 255, 0.15)' : 'transparent',
+                px: 2.5,
+                py: 1,
+                borderRadius: 2,
+                backgroundColor: location.pathname === item.path 
+                  ? 'rgba(255, 255, 255, 0.25)' 
+                  : 'transparent',
+                backdropFilter: location.pathname === item.path ? 'blur(10px)' : 'none',
+                border: location.pathname === item.path 
+                  ? '1px solid rgba(255, 255, 255, 0.3)' 
+                  : '1px solid transparent',
                 '&:hover': {
-                  backgroundColor: 'rgba(255, 255, 255, 0.25)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  transform: 'translateY(-2px)',
                 },
+                transition: 'all 0.3s ease',
+                fontWeight: location.pathname === item.path ? 600 : 500,
               }}
             >
               {item.label}
-            </Button>
+           </Button>
           ))}
         </Box>
 
@@ -58,7 +114,11 @@ const Navigation = ({ healthStatus }) => {
             label={healthStatus.status === 'healthy' ? 'System Healthy' : 'System Error'}
             color={healthStatus.status === 'healthy' ? 'success' : 'error'}
             size="small"
-            sx={{ ml: 2 }}
+            sx={{ 
+              ml: 2,
+              fontWeight: 600,
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+            }}
           />
         )}
       </Toolbar>

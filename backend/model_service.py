@@ -90,21 +90,40 @@ class ModelService:
     def _load_metrics(self):
         """Load model performance metrics"""
         try:
-            # Try to load validation results
-            results_path = os.path.join(self.reports_dir, 'validation_results.csv')
+            # Model name mapping to handle case sensitivity
+            # CSV names -> Actual model dictionary keys
+            model_name_map = {
+                'Lightgbm': 'LightGBM',
+                'lightgbm': 'LightGBM',
+                'LightGBM': 'LightGBM',
+                'Xgboost': 'XGBoost',
+                'xgboost': 'XGBoost',
+                'XGBoost': 'XGBoost',
+                'Gradient Boosting': 'Gradient Boosting',
+                'Random Forest': 'Random Forest',
+                'Logistic Regression': 'Logistic Regression'
+            }
+            
+            # Try to load test results with Recall metrics
+            # For credit risk, we prioritize RECALL to minimize false negatives (missed defaulters)
+            results_path = os.path.join(self.reports_dir, 'test_results.csv')
             if os.path.exists(results_path):
                 df = pd.read_csv(results_path)
                 self.model_metrics = df.to_dict('records')
-                self.best_model_name = df.iloc[0]['Model']
-                logger.info(f"Best model: {self.best_model_name}")
+                # Select best model based on RECALL (most important for credit risk)
+                best_model_row = df.loc[df['Recall'].idxmax()]
+                raw_model_name = best_model_row['Model']
+                # Normalize model name
+                self.best_model_name = model_name_map.get(raw_model_name, raw_model_name)
+                logger.info(f"Best model (by Recall): {self.best_model_name} with Recall={best_model_row['Recall']:.4f}")
             else:
-                # Default to Gradient Boosting if no metrics available
-                self.best_model_name = 'Gradient Boosting'
-                logger.warning("No validation results found, defaulting to Gradient Boosting")
+                # Default to LightGBM (highest recall in our tests)
+                self.best_model_name = 'LightGBM'
+                logger.warning("No test results found, defaulting to LightGBM (best Recall)")
                 
         except Exception as e:
             logger.error(f"Error loading metrics: {str(e)}")
-            self.best_model_name = 'Gradient Boosting'
+            self.best_model_name = 'LightGBM'  # Default to best Recall model
     
     def is_ready(self) -> bool:
         """Check if models are loaded and ready"""
@@ -301,8 +320,11 @@ class ModelService:
                 
                 # Get optimal threshold for this model
                 threshold_dict = self.optimal_thresholds.get(model_name, {})
-                # Use recall-optimized threshold (prioritizes catching defaulters)
-                threshold = threshold_dict.get('threshold_recall', 0.5) if isinstance(threshold_dict, dict) else threshold_dict
+                # Use Youden's threshold (balanced recall & precision)
+                # threshold_recall=0.1 (too aggressive, flags everyone)
+                # threshold_youden=0.45 (balanced - recommended for production)
+                # threshold_f1=0.75 (conservative, may miss some defaulters)
+                threshold = threshold_dict.get('threshold_youden', 0.5) if isinstance(threshold_dict, dict) else threshold_dict
                 
                 # Make binary prediction with optimal threshold
                 pred = (pred_proba >= threshold).astype(int)

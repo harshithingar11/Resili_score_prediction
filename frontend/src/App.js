@@ -8,47 +8,116 @@ import PredictionForm from './components/PredictionForm';
 import ResultsView from './components/ResultsView';
 import VisualizationDisplay from './components/VisualizationDisplay';
 import Navigation from './components/Navigation';
+import Footer from './components/Footer';
 import axios from 'axios';
 
-// Theme configuration
+// Enhanced Theme configuration with modern gradients and colors
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1976d2',
-      dark: '#115293',
-      light: '#4791db',
+      main: '#2563eb',
+      dark: '#1e40af',
+      light: '#60a5fa',
     },
     secondary: {
-      main: '#dc004e',
+      main: '#7c3aed',
+      dark: '#5b21b6',
+      light: '#a78bfa',
     },
     success: {
-      main: '#2e7d32',
+      main: '#10b981',
+      dark: '#059669',
+      light: '#34d399',
     },
     warning: {
-      main: '#ed6c02',
+      main: '#f59e0b',
+      dark: '#d97706',
+      light: '#fbbf24',
     },
     error: {
-      main: '#d32f2f',
+      main: '#ef4444',
+      dark: '#dc2626',
+      light: '#f87171',
+    },
+    info: {
+      main: '#3b82f6',
+      dark: '#2563eb',
+      light: '#60a5fa',
     },
     background: {
-      default: '#f5f5f5',
+      default: '#f8fafc',
       paper: '#ffffff',
     },
   },
   typography: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
     h3: {
-      fontWeight: 600,
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
     },
     h4: {
-      fontWeight: 600,
+      fontWeight: 700,
+      letterSpacing: '-0.01em',
     },
     h5: {
-      fontWeight: 500,
+      fontWeight: 600,
+    },
+    h6: {
+      fontWeight: 600,
+    },
+    button: {
+      textTransform: 'none',
+      fontWeight: 600,
     },
   },
   shape: {
-    borderRadius: 8,
+    borderRadius: 12,
+  },
+  shadows: [
+    'none',
+    '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+    '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+    '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+    '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+    '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+  ].concat(Array(19).fill('none')),
+  components: {
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          transition: 'all 0.3s ease-in-out',
+          '&:hover': {
+            transform: 'translateY(-4px)',
+            boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+          },
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          padding: '8px 16px',
+          transition: 'all 0.2s ease-in-out',
+        },
+        contained: {
+          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+          '&:hover': {
+            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+          },
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          fontWeight: 500,
+        },
+      },
+    },
   },
 });
 
@@ -89,10 +158,30 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Router>
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            minHeight: '100vh',
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            backgroundAttachment: 'fixed',
+          }}
+        >
           <Navigation healthStatus={healthStatus} />
           
-          <Container maxWidth="xl" sx={{ mt: 4, mb: 4, flex: 1 }}>
+          <Container 
+            maxWidth="xl" 
+            sx={{ 
+              mt: 4, 
+              mb: 4, 
+              flex: 1,
+              animation: 'fadeIn 0.5s ease-in',
+              '@keyframes fadeIn': {
+                '0%': { opacity: 0, transform: 'translateY(20px)' },
+                '100%': { opacity: 1, transform: 'translateY(0)' },
+              },
+            }}
+          >
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route 
@@ -128,6 +217,8 @@ function App() {
               />
             </Routes>
           </Container>
+
+          <Footer />
 
           <Snackbar 
             open={snackbar.open} 

@@ -88,7 +88,7 @@ def predict():
     Make credit risk predictions
     Request body: {
         "data": {...},  // Single customer data or array of customers
-        "model": "best" | "ensemble" | "model_name",  // Optional, defaults to "best"
+        "model": "LightGBM" | "best" | "ensemble" | "model_name",  // Optional, defaults to "LightGBM"
         "include_probability": true,  // Optional
         "include_explanation": true  // Optional
     }
@@ -103,7 +103,7 @@ def predict():
             }), 400
         
         customer_data = request_data['data']
-        model_choice = request_data.get('model', 'best')
+        model_choice = request_data.get('model', 'LightGBM')  # Default to LightGBM (best Recall)
         include_probability = request_data.get('include_probability', True)
         include_explanation = request_data.get('include_explanation', False)
         
@@ -145,7 +145,7 @@ def predict_batch():
             }), 400
         
         file = request.files['file']
-        model_choice = request.form.get('model', 'best')
+        model_choice = request.form.get('model', 'LightGBM')  # Default to LightGBM (best Recall)
         
         # Process batch prediction
         result = model_service.predict_batch(file, model_choice=model_choice)

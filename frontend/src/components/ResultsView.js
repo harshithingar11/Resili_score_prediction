@@ -138,12 +138,32 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
+      <Typography 
+        variant="h4" 
+        gutterBottom 
+        sx={{ 
+          mb: 3, 
+          fontWeight: 700,
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+        }}
+      >
         Prediction Results
       </Typography>
 
       {/* Main Prediction Card */}
-      <Paper elevation={3} sx={{ p: 4, mb: 3 }}>
+      <Paper 
+        elevation={3} 
+        sx={{ 
+          p: 4, 
+          mb: 3,
+          background: 'rgba(255, 255, 255, 0.98)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255, 255, 255, 0.5)',
+          borderRadius: 2,
+        }}
+      >
         <Grid container spacing={4}>
           {/* Prediction Status */}
           <Grid item xs={12} md={6}>
@@ -231,7 +251,17 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
 
       {/* Ensemble Model Predictions */}
       {ensemble_predictions && Object.keys(ensemble_predictions).length > 0 && (
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Paper 
+          elevation={3} 
+          sx={{ 
+            p: 3, 
+            mb: 3,
+            background: 'rgba(255, 255, 255, 0.98)',
+            backdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255, 255, 255, 0.5)',
+            borderRadius: 2,
+          }}
+        >
           <Typography variant="h6" gutterBottom fontWeight={600}>
             <Assessment sx={{ mr: 1, verticalAlign: 'middle' }} />
             Ensemble Model Analysis
@@ -271,7 +301,17 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
       )}
 
       {/* AI-Generated Report */}
-      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+      <Paper 
+        elevation={3} 
+        sx={{ 
+          p: 3, 
+          mb: 3,
+          background: 'rgba(255, 255, 255, 0.98)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255, 255, 255, 0.5)',
+          borderRadius: 2,
+        }}
+      >
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Typography variant="h6" fontWeight={600}>
             <Psychology sx={{ mr: 1, verticalAlign: 'middle' }} />

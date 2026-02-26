@@ -127,16 +127,46 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
+      <Typography 
+        variant="h4" 
+        gutterBottom 
+        sx={{ 
+          mb: 3, 
+          fontWeight: 700,
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+        }}
+      >
         Credit Risk Prediction
       </Typography>
 
-      <Paper elevation={3} sx={{ p: 4 }}>
+      <Paper 
+        elevation={3} 
+        sx={{ 
+          p: 4,
+          background: 'rgba(255, 255, 255, 0.98)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255, 255, 255, 0.5)',
+          borderRadius: 2,
+        }}
+      >
         <form onSubmit={handleSubmit}>
           <Grid container spacing={3}>
             {/* Demographics Section */}
             <Grid item xs={12}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f8f9fa' }}>
+              <Card 
+                variant="outlined" 
+                sx={{ 
+                  background: 'linear-gradient(135deg, #2563eb08 0%, #2563eb02 100%)',
+                  borderLeft: '4px solid #2563eb',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.15)',
+                  },
+                }}
+              >
                 <CardContent>
                   <Box display="flex" alignItems="center" mb={2}>
                     <Person sx={{ mr: 1, color: 'primary.main' }} />
@@ -180,7 +210,18 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
 
             {/* Income & Employment Section */}
             <Grid item xs={12}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f8f9fa' }}>
+              <Card 
+                variant="outlined" 
+                sx={{ 
+                  background: 'linear-gradient(135deg, #10b98108 0%, #10b98102 100%)',
+                  borderLeft: '4px solid #10b981',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 4px 12px rgba(16, 185, 129, 0.15)',
+                  },
+                }}
+              >
                 <CardContent>
                   <Box display="flex" alignItems="center" mb={2}>
                     <AttachMoney sx={{ mr: 1, color: 'success.main' }} />
@@ -227,7 +268,18 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
 
             {/* Credit Utilization Section */}
             <Grid item xs={12}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f8f9fa' }}>
+              <Card 
+                variant="outlined" 
+                sx={{ 
+                  background: 'linear-gradient(135deg, #f59e0b08 0%, #f59e0b02 100%)',
+                  borderLeft: '4px solid #f59e0b',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 4px 12px rgba(245, 158, 11, 0.15)',
+                  },
+                }}
+              >
                 <CardContent>
                   <Box display="flex" alignItems="center" mb={2}>
                     <CreditCard sx={{ mr: 1, color: 'warning.main' }} />
@@ -259,7 +311,18 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
 
             {/* Delinquency History Section */}
             <Grid item xs={12}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f8f9fa' }}>
+              <Card 
+                variant="outlined" 
+                sx={{ 
+                  background: 'linear-gradient(135deg, #ef444408 0%, #ef444402 100%)',
+                  borderLeft: '4px solid #ef4444',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 4px 12px rgba(239, 68, 68, 0.15)',
+                  },
+                }}
+              >
                 <CardContent>
                   <Box display="flex" alignItems="center" mb={2}>
                     <TrendingUp sx={{ mr: 1, color: 'error.main' }} />
@@ -317,7 +380,18 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
 
             {/* Credit Lines Section */}
             <Grid item xs={12}>
-              <Card variant="outlined" sx={{ backgroundColor: '#f8f9fa' }}>
+              <Card 
+                variant="outlined" 
+                sx={{ 
+                  background: 'linear-gradient(135deg, #7c3aed08 0%, #7c3aed02 100%)',
+                  borderLeft: '4px solid #7c3aed',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 4px 12px rgba(124, 58, 237, 0.15)',
+                  },
+                }}
+              >
                 <CardContent>
                   <Box display="flex" alignItems="center" mb={2}>
                     <CreditCard sx={{ mr: 1, color: 'primary.main' }} />

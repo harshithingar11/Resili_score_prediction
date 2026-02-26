@@ -2,6 +2,8 @@
 
 Real-Time Early Warning & Credit Stress Radar for PineLabs Credit+ Ecosystem
 
+> **🎯 Recall-Optimized for Credit Risk:** We use **LightGBM (72% Recall)** to minimize missed defaulters. In credit risk, catching potential defaults is more important than precision. See [RECALL_PRIORITY.md](RECALL_PRIORITY.md) for details.
+
 ## Overview
 
 ResiliScore is an advanced machine learning system designed to predict credit default risk using behavioral, transactional, and merchant interaction data. The system provides:
