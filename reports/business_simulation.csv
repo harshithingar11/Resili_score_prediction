@@ -1,0 +1,2 @@
+No_Model_Loss,No_Model_Revenue,No_Model_Profit,With_Model_Loss,With_Model_Revenue,With_Model_Opportunity_Cost,With_Model_Profit,Profit_Improvement,ROI_Percent,Best_Model,Optimal_Threshold,Caught_Defaulters,Missed_Defaulters,Approved_Good,Rejected_Good
+100250000,139975000,39725000,33050000,122960000,17015000,72895000,33170000,83.49905601006922,Gradient Boosting,0.1,1344,661,24592,3403
