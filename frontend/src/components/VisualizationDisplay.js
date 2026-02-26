@@ -35,10 +35,11 @@ const VisualizationDisplay = () => {
     setError(null);
     
     try {
-      const response = await axios.get('/api/visualizations');
+      const response = await axios.get('/api/visualizations/list');
       
       if (response.data.success) {
-        setVisualizations(response.data.data.visualizations);
+        const vizList = response.data.data || [];
+        setVisualizations(vizList);
       } else {
         setError('Failed to load visualizations');
       }

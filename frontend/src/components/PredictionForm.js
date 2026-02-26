@@ -42,8 +42,8 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
     
     // Delinquency History
     NumberOfTimes90DaysLate: 0,
-    NumberOfTime60_89DaysPastDueNotWorse: 0,
-    NumberOfTime30_59DaysPastDueNotWorse: 1,
+    'NumberOfTime60-89DaysPastDueNotWorse': 0,
+    'NumberOfTime30-59DaysPastDueNotWorse': 1,
     
     // Credit Lines
     NumberOfOpenCreditLinesAndLoans: 8,
@@ -56,8 +56,8 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
       ...formData,
       [name]: name === 'NumberOfDependents' || 
               name === 'NumberOfTimes90DaysLate' ||
-              name === 'NumberOfTime60_89DaysPastDueNotWorse' ||
-              name === 'NumberOfTime30_59DaysPastDueNotWorse' ||
+              name === 'NumberOfTime60-89DaysPastDueNotWorse' ||
+              name === 'NumberOfTime30-59DaysPastDueNotWorse' ||
               name === 'NumberOfOpenCreditLinesAndLoans' ||
               name === 'NumberRealEstateLoansOrLines' 
               ? parseInt(value) : parseFloat(value),
@@ -109,8 +109,8 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
       RevolvingUtilizationOfUnsecuredLines: 0.35,
       DebtRatio: 0.4,
       NumberOfTimes90DaysLate: 0,
-      NumberOfTime60_89DaysPastDueNotWorse: 0,
-      NumberOfTime30_59DaysPastDueNotWorse: 1,
+      'NumberOfTime60-89DaysPastDueNotWorse': 0,
+      'NumberOfTime30-59DaysPastDueNotWorse': 1,
       NumberOfOpenCreditLinesAndLoans: 8,
       NumberRealEstateLoansOrLines: 1,
     });
@@ -272,9 +272,9 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
                       <TextField
                         fullWidth
                         label="30-59 Days Past Due"
-                        name="NumberOfTime30_59DaysPastDueNotWorse"
+                        name="NumberOfTime30-59DaysPastDueNotWorse"
                         type="number"
-                        value={formData.NumberOfTime30_59DaysPastDueNotWorse}
+                        value={formData['NumberOfTime30-59DaysPastDueNotWorse']}
                         onChange={handleChange}
                         required
                         InputProps={{
@@ -286,9 +286,9 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
                       <TextField
                         fullWidth
                         label="60-89 Days Past Due"
-                        name="NumberOfTime60_89DaysPastDueNotWorse"
+                        name="NumberOfTime60-89DaysPastDueNotWorse"
                         type="number"
-                        value={formData.NumberOfTime60_89DaysPastDueNotWorse}
+                        value={formData['NumberOfTime60-89DaysPastDueNotWorse']}
                         onChange={handleChange}
                         required
                         InputProps={{

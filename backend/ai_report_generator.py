@@ -1,6 +1,6 @@
 """
 AI Report Generator
-Uses OpenAI API to generate intelligent credit risk reports and insights
+Uses Llama (via Ollama) to generate intelligent credit risk reports and insights
 """
 
 import os
@@ -8,36 +8,45 @@ import logging
 from typing import Dict, Any, List
 from datetime import datetime
 import json
+import requests
 
 logger = logging.getLogger(__name__)
 
-# Try to import OpenAI
-try:
-    from openai import OpenAI
-    OPENAI_AVAILABLE = True
-except ImportError:
-    OPENAI_AVAILABLE = False
-    logger.warning("OpenAI package not installed. AI features will be limited.")
-
 class AIReportGenerator:
     def __init__(self):
-        """Initialize the AI report generator"""
-        self.client = None
-        self.model = "gpt-4"  # Can be changed to gpt-3.5-turbo for cost savings
+        """Initialize the AI report generator with Llama via Ollama"""
+        self.ollama_url = os.getenv('OLLAMA_URL', 'http://localhost:11434')
+        self.model = os.getenv('OLLAMA_MODEL', 'llama3.2')  # Default to Llama 3.2
+        self.available = False
         
-        if OPENAI_AVAILABLE:
-            api_key = os.getenv('OPENAI_API_KEY')
-            if api_key:
-                self.client = OpenAI(api_key=api_key)
-                logger.info("OpenAI client initialized")
+        # Check if Ollama is running
+        try:
+            response = requests.get(f"{self.ollama_url}/api/tags", timeout=2)
+            if response.status_code == 200:
+                models = response.json().get('models', [])
+                model_names = [m['name'] for m in models]
+                logger.info(f"Ollama is running. Available models: {model_names}")
+                
+                # Check if our preferred model is available
+                if any(self.model in name for name in model_names):
+                    self.available = True
+                    logger.info(f"Using Llama model: {self.model}")
+                elif model_names:
+                    # Use the first available model
+                    self.model = model_names[0]
+                    self.available = True
+                    logger.info(f"Using available model: {self.model}")
+                else:
+                    logger.warning("No models found in Ollama. Please pull a model first.")
             else:
-                logger.warning("OPENAI_API_KEY not found in environment variables")
-        else:
-            logger.warning("OpenAI not available - using fallback report generation")
+                logger.warning("Ollama API returned non-200 status")
+        except requests.exceptions.RequestException as e:
+            logger.warning(f"Ollama not available: {e}. Using fallback report generation.")
+            logger.info("To enable AI reports, install Ollama from https://ollama.ai")
     
     def is_ready(self) -> bool:
         """Check if AI service is ready"""
-        return self.client is not None
+        return self.available
     
     def generate_report(
         self,
@@ -57,7 +66,7 @@ class AIReportGenerator:
             Dictionary containing the generated report
         """
         try:
-            if not self.client:
+            if not self.available:
                 return self._generate_fallback_report(prediction_result, customer_info, report_type)
             
             # Prepare context for AI
@@ -65,30 +74,39 @@ class AIReportGenerator:
             
             # Generate appropriate prompt based on report type
             if report_type == 'summary':
-                prompt = self._create_summary_prompt(context)
+                user_prompt = self._create_summary_prompt(context)
             else:
-                prompt = self._create_detailed_prompt(context)
+                user_prompt = self._create_detailed_prompt(context)
             
-            # Call OpenAI API
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": """You are an expert credit risk analyst for ResiliScore, 
-                        specializing in financial risk assessment and credit analysis. 
-                        Provide professional, actionable insights based on ML predictions."""
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
+            # Create full prompt with system message
+            full_prompt = """You are an expert credit risk analyst for ResiliScore, 
+specializing in financial risk assessment and credit analysis. 
+Provide professional, actionable insights based on ML predictions.
+
+{user_prompt}"""
+            
+            full_prompt = full_prompt.format(user_prompt=user_prompt)
+            
+            # Call Ollama API
+            response = requests.post(
+                f"{self.ollama_url}/api/generate",
+                json={
+                    "model": self.model,
+                    "prompt": full_prompt,
+                    "stream": False,
+                    "options": {
+                        "temperature": 0.7,
+                        "num_predict": 1500
                     }
-                ],
-                temperature=0.7,
-                max_tokens=1500
+                },
+                timeout=60
             )
             
-            report_content = response.choices[0].message.content
+            if response.status_code == 200:
+                report_content = response.json().get('response', '')
+            else:
+                logger.error(f"Ollama API error: {response.status_code}")
+                return self._generate_fallback_report(prediction_result, customer_info, report_type)
             
             return {
                 'report_type': report_type,
@@ -122,30 +140,38 @@ class AIReportGenerator:
             Dictionary containing insights
         """
         try:
-            if not self.client:
+            if not self.available:
                 return self._generate_fallback_insights(prediction_result, analysis_type)
             
             # Create analysis-specific prompt
-            prompt = self._create_insights_prompt(prediction_result, analysis_type)
+            user_prompt = self._create_insights_prompt(prediction_result, analysis_type)
             
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": """You are a credit risk analyst providing actionable insights. 
-                        Be specific, data-driven, and focus on practical recommendations."""
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
+            # Create full prompt with system message
+            full_prompt = f"""You are a credit risk analyst providing actionable insights. 
+Be specific, data-driven, and focus on practical recommendations.
+
+{user_prompt}"""
+            
+            # Call Ollama API
+            response = requests.post(
+                f"{self.ollama_url}/api/generate",
+                json={
+                    "model": self.model,
+                    "prompt": full_prompt,
+                    "stream": False,
+                    "options": {
+                        "temperature": 0.7,
+                        "num_predict": 800
                     }
-                ],
-                temperature=0.7,
-                max_tokens=800
+                },
+                timeout=60
             )
             
-            insights_content = response.choices[0].message.content
+            if response.status_code == 200:
+                insights_content = response.json().get('response', '')
+            else:
+                logger.error(f"Ollama API error: {response.status_code}")
+                return self._generate_fallback_insights(prediction_result, analysis_type)
             
             return {
                 'analysis_type': analysis_type,

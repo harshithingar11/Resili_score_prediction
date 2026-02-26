@@ -52,23 +52,33 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
 
     setGeneratingReport(true);
     try {
-      const response = await axios.post('/api/generate-report', {
-        prediction: predictionResult.prediction,
-        probability: predictionResult.probability,
-        risk_score: predictionResult.risk_score,
-        risk_level: predictionResult.risk_level,
-        ensemble_predictions: predictionResult.ensemble_predictions,
-      });
+      // Prepare payload with correct structure for backend
+      const reportPayload = {
+        prediction_result: {
+          prediction: predictionResult.prediction,
+          probability: predictionResult.probability,
+          risk_level: predictionResult.risk_level,
+          confidence: predictionResult.confidence,
+          model_used: predictionResult.model_used,
+          ensemble_predictions: predictionResult.ensemble_predictions || {}
+        },
+        customer_info: {},
+        report_type: 'detailed'
+      };
+      
+      const response = await axios.post('/api/report/generate', reportPayload);
 
       if (response.data.success) {
-        setAiReport(response.data.data.report);
+        // Extract content from the correct response path
+        setAiReport(response.data.data.content);
         showSnackbar('AI report generated successfully!', 'success');
       } else {
         showSnackbar('Failed to generate report: ' + response.data.error, 'error');
       }
     } catch (error) {
       console.error('Report generation error:', error);
-      showSnackbar('Failed to generate AI report: ' + error.message, 'error');
+      const errorMsg = error.response?.data?.error || error.message;
+      showSnackbar('Failed to generate AI report: ' + errorMsg, 'error');
     } finally {
       setGeneratingReport(false);
     }
@@ -93,10 +103,16 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
   const {
     prediction,
     probability,
-    risk_score,
     risk_level,
-    ensemble_predictions,
+    confidence,
+    model_used,
   } = predictionResult;
+
+  // Calculate risk score from probability (higher score = lower risk)
+  const risk_score = Math.round((1 - probability) * 1000);
+  
+  // Extract ensemble predictions if available
+  const ensemble_predictions = predictionResult.ensemble_predictions || null;
 
   const getRiskColor = (level) => {
     switch (level.toLowerCase()) {
@@ -214,43 +230,45 @@ const ResultsView = ({ predictionResult, showSnackbar }) => {
       </Paper>
 
       {/* Ensemble Model Predictions */}
-      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h6" gutterBottom fontWeight={600}>
-          <Assessment sx={{ mr: 1, verticalAlign: 'middle' }} />
-          Ensemble Model Analysis
-        </Typography>
-        <Divider sx={{ mb: 2 }} />
-        
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell><strong>Model</strong></TableCell>
-                <TableCell align="center"><strong>Prediction</strong></TableCell>
-                <TableCell align="right"><strong>Probability</strong></TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {Object.entries(ensemble_predictions).map(([model, data]) => (
-                <TableRow key={model}>
-                  <TableCell>{model}</TableCell>
-                  <TableCell align="center">
-                    <Chip
-                      size="small"
-                      label={data.prediction === 1 ? 'Default' : 'No Default'}
-                      color={data.prediction === 1 ? 'error' : 'success'}
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell align="right">
-                    {(data.probability * 100).toFixed(2)}%
-                  </TableCell>
+      {ensemble_predictions && Object.keys(ensemble_predictions).length > 0 && (
+        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+          <Typography variant="h6" gutterBottom fontWeight={600}>
+            <Assessment sx={{ mr: 1, verticalAlign: 'middle' }} />
+            Ensemble Model Analysis
+          </Typography>
+          <Divider sx={{ mb: 2 }} />
+          
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell><strong>Model</strong></TableCell>
+                  <TableCell align="center"><strong>Prediction</strong></TableCell>
+                  <TableCell align="right"><strong>Probability</strong></TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
+              </TableHead>
+              <TableBody>
+                {Object.entries(ensemble_predictions).map(([model, data]) => (
+                  <TableRow key={model}>
+                    <TableCell>{model}</TableCell>
+                    <TableCell align="center">
+                      <Chip
+                        size="small"
+                        label={data.prediction === 1 ? 'Default' : 'No Default'}
+                        color={data.prediction === 1 ? 'error' : 'success'}
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      {(data.probability * 100).toFixed(2)}%
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+      )}
 
       {/* AI-Generated Report */}
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>

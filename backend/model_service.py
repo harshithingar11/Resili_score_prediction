@@ -157,8 +157,8 @@ class ModelService:
         # Missed payment probability based on delinquency history
         df['missed_payment_probability'] = (
             df.get('NumberOfTimes90DaysLate', 0) * 0.3 +
-            df.get('NumberOfTime60_89DaysPastDueNotWorse', 0) * 0.2 +
-            df.get('NumberOfTime30_59DaysPastDueNotWorse', 0) * 0.1
+            df.get('NumberOfTime60-89DaysPastDueNotWorse', 0) * 0.2 +
+            df.get('NumberOfTime30-59DaysPastDueNotWorse', 0) * 0.1
         ).clip(0, 1) * 0.1
         
         # Behavioral anomaly scores
@@ -209,23 +209,46 @@ class ModelService:
         # Engineer additional features if they don't exist
         missing_features = set(self.feature_names) - set(df.columns)
         if missing_features:
-            logger.info(f"Generating {len(missing_features)} engineered features")
+            print(f"[DEBUG] Generating {len(missing_features)} engineered features")
+            print(f"[DEBUG] Current columns ({len(df.columns)}): {list(df.columns)}")
             df = self._engineer_features(df)
+            print(f"[DEBUG] After engineering ({len(df.columns)}): {list(df.columns)}")
+            logger.info(f"Generating {len(missing_features)} engineered features")
+            logger.info(f"Current columns: {list(df.columns)}")
+            logger.info(f"After engineering: {list(df.columns)}")
         
         # Encode categorical features
         categorical_cols = ['seasonal_spending_pattern', 'stress_indicator_level', 'risk_trajectory']
         
+        print(f"[DEBUG] Encoding categorical features...")
         for col in categorical_cols:
             if col in df.columns:
+                print(f"[DEBUG] Found column: {col}")
                 if col in self.encoders:
                     try:
                         df[col + '_encoded'] = self.encoders[col].transform(df[col].astype(str))
-                    except:
+                        print(f"[DEBUG] Encoded {col} successfully")
+                        logger.info(f"Encoded {col}")
+                    except Exception as e:
                         # If unknown category, use default value (0)
+                        print(f"[DEBUG] Error encoding {col}: {e}, using default value 0")
+                        logger.warning(f"Error encoding {col}: {e}, using default value 0")
                         df[col + '_encoded'] = 0
                 else:
                     # Fallback encoding if encoder not available
+                    print(f"[DEBUG] No encoder for {col}, using default value 0")
+                    logger.warning(f"No encoder for {col}, using default value 0")
                     df[col + '_encoded'] = 0
+            else:
+                print(f"[DEBUG] Column {col} not found in dataframe")
+        
+        print(f"[DEBUG] After encoding, columns ({len(df.columns)}): {list(df.columns)}")
+        logger.info(f"After encoding, columns: {list(df.columns)}")
+        logger.info(f"Required features: {len(self.feature_names)}")
+        missing_still = set(self.feature_names) - set(df.columns)
+        if missing_still:
+            print(f"[DEBUG] Still missing features after encoding: {missing_still}")
+            logger.error(f"Still missing features after engineering: {missing_still}")
         
         # Select only the features used in training
         X = df[self.feature_names].copy()
@@ -277,7 +300,9 @@ class ModelService:
                     pred_proba = model.predict_proba(X)[:, 1]
                 
                 # Get optimal threshold for this model
-                threshold = self.optimal_thresholds.get(model_name, 0.5)
+                threshold_dict = self.optimal_thresholds.get(model_name, {})
+                # Use recall-optimized threshold (prioritizes catching defaulters)
+                threshold = threshold_dict.get('threshold_recall', 0.5) if isinstance(threshold_dict, dict) else threshold_dict
                 
                 # Make binary prediction with optimal threshold
                 pred = (pred_proba >= threshold).astype(int)
@@ -370,13 +395,85 @@ class ModelService:
         """Get list of available visualization images"""
         visualizations = []
         
+        # Define descriptions and categories for known visualizations
+        viz_metadata = {
+            'roc_curves': {
+                'description': 'Receiver Operating Characteristic curves comparing all models',
+                'category': 'Performance'
+            },
+            'test_roc_curve': {
+                'description': 'ROC curve for the best model on test set',
+                'category': 'Performance'
+            },
+            'test_best_model_roc': {
+                'description': 'Best model ROC curve with optimal threshold',
+                'category': 'Performance'
+            },
+            'precision_recall_curves': {
+                'description': 'Precision-Recall curves for all models',
+                'category': 'Performance'
+            },
+            'test_precision_recall_curve': {
+                'description': 'Precision-Recall curve for test set',
+                'category': 'Performance'
+            },
+            'confusion_matrix_comparison': {
+                'description': 'Confusion matrices comparing all models',
+                'category': 'Confusion Matrix'
+            },
+            'test_confusion_matrix': {
+                'description': 'Confusion matrix for test set predictions',
+                'category': 'Confusion Matrix'
+            },
+            'test_all_confusion_matrices': {
+                'description': 'All models confusion matrices on test set',
+                'category': 'Confusion Matrix'
+            },
+            'test_metrics_comparison': {
+                'description': 'Comparison of key metrics across all models',
+                'category': 'Analysis'
+            },
+            'feature_importance': {
+                'description': 'Top features ranked by importance',
+                'category': 'Analysis'
+            },
+            'shap_importance': {
+                'description': 'SHAP feature importance values',
+                'category': 'Analysis'
+            },
+            'shap_summary': {
+                'description': 'SHAP summary plot showing feature impacts',
+                'category': 'Analysis'
+            },
+            'recall_improvement': {
+                'description': 'Recall improvement with threshold optimization',
+                'category': 'Analysis'
+            },
+            'cost_savings_comparison': {
+                'description': 'Cost-benefit analysis of model predictions',
+                'category': 'Analysis'
+            },
+            'threshold_cost_curve': {
+                'description': 'Threshold vs cost curve optimization',
+                'category': 'Analysis'
+            }
+        }
+        
         if os.path.exists(self.reports_dir):
             for filename in os.listdir(self.reports_dir):
                 if filename.endswith('.png'):
+                    base_name = filename.replace('.png', '')
+                    metadata = viz_metadata.get(base_name, {
+                        'description': 'Model visualization',
+                        'category': 'General'
+                    })
+                    
                     visualizations.append({
                         'filename': filename,
-                        'name': filename.replace('_', ' ').replace('.png', '').title(),
-                        'url': f'/api/visualizations/{filename}'
+                        'name': base_name.replace('_', ' ').title(),
+                        'url': f'/api/visualizations/{filename}',
+                        'description': metadata['description'],
+                        'category': metadata['category']
                     })
         
         return visualizations
