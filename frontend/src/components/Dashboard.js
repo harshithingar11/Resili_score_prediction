@@ -363,37 +363,37 @@ const Dashboard = ({ healthStatus, predictionResult }) => {
                     <>
                       <ListItem divider>
                         <ListItemText
-                          primary="Gradient Boosting"
-                          secondary="AUC-ROC: 0.8661 | F1-Score: 0.7856"
-                          primaryTypographyProps={{ fontWeight: 500 }}
+                          primary="LightGBM"
+                          secondary="Recall: 0.7197 | AUC-ROC: 0.8629 | F1-Score: 0.3635"
+                          primaryTypographyProps={{ fontWeight: 600 }}
                         />
                         <Chip label="Best" color="success" size="small" />
                       </ListItem>
                       <ListItem divider>
                         <ListItemText
                           primary="XGBoost"
-                          secondary="AUC-ROC: 0.8644 | F1-Score: 0.7821"
+                          secondary="Recall: 0.6898 | AUC-ROC: 0.8599 | F1-Score: 0.3705"
                           primaryTypographyProps={{ fontWeight: 500 }}
                         />
                       </ListItem>
                       <ListItem divider>
                         <ListItemText
-                          primary="LightGBM"
-                          secondary="AUC-ROC: 0.8632 | F1-Score: 0.7804"
+                          primary="Logistic Regression"
+                          secondary="Recall: 0.6698 | AUC-ROC: 0.8007 | F1-Score: 0.2857"
                           primaryTypographyProps={{ fontWeight: 500 }}
                         />
                       </ListItem>
                       <ListItem divider>
                         <ListItemText
                           primary="Random Forest"
-                          secondary="AUC-ROC: 0.8428 | F1-Score: 0.7512"
+                          secondary="Recall: 0.5875 | AUC-ROC: 0.8646 | F1-Score: 0.4167"
                           primaryTypographyProps={{ fontWeight: 500 }}
                         />
                       </ListItem>
                       <ListItem>
                         <ListItemText
-                          primary="Logistic Regression"
-                          secondary="AUC-ROC: 0.7986 | F1-Score: 0.7108"
+                          primary="Gradient Boosting"
+                          secondary="Recall: 0.1975 | AUC-ROC: 0.8661 | F1-Score: 0.2938"
                           primaryTypographyProps={{ fontWeight: 500 }}
                         />
                       </ListItem>
@@ -454,7 +454,7 @@ const Dashboard = ({ healthStatus, predictionResult }) => {
                   <Divider sx={{ my: 2 }} />
 
                   <Typography variant="body2" color="textSecondary">
-                    Model: {predictionResult.model_used || 'Gradient Boosting'}
+                    Model: {predictionResult.model_used || 'LightGBM'}
                   </Typography>
                   <Typography variant="body2" color="textSecondary">
                     Timestamp: {new Date().toLocaleString()}

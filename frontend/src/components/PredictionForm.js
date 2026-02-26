@@ -74,7 +74,7 @@ const PredictionForm = ({ onPrediction, showSnackbar }) => {
       // Backend expects data wrapped in a "data" field
       const requestPayload = {
         data: formData,
-        model: 'best',
+        model: 'LightGBM',  // Using LightGBM (best Recall: 72%)
         include_probability: true,
         include_explanation: false
       };
