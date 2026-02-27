@@ -62,9 +62,12 @@ function App() {
     checkHealth();
   }, []);
 
+  // Use relative path for API calls (proxied by nginx to backend service)
+  const API_BASE = '/api';
+
   const checkHealth = async () => {
     try {
-      const response = await axios.get('/api/health');
+      const response = await axios.get(`${API_BASE}/health`);
       setHealthStatus(response.data);
     } catch (error) {
       console.error('Health check failed:', error);

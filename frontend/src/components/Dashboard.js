@@ -31,9 +31,12 @@ const Dashboard = ({ healthStatus, predictionResult }) => {
     fetchModelsInfo();
   }, []);
 
+  // Use relative path for API calls (proxied by nginx to backend service)
+  const API_BASE = '/api';
+
   const fetchModelsInfo = async () => {
     try {
-      const response = await axios.get('/api/models/info');
+      const response = await axios.get(`${API_BASE}/models/info`);
       if (response.data.success) {
         setModelsInfo(response.data.data);
       }
