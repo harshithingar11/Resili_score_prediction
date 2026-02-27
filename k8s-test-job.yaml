@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: resili-test-visualization-job
+  namespace: resili
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      serviceAccountName: default
+      containers:
+      - name: test-runner
+        image: 909783398053.dkr.ecr.ap-south-1.amazonaws.com/backend:latest
+        imagePullPolicy: Always
+        command:
+        - /bin/bash
+        - -c
+        - |
+          cd /app
+          echo "=========================================="
+          echo "Running ResiliScore Test & Visualization"
+          echo "=========================================="
+          echo ""
+          echo "Python version: $(python --version)"
+          echo "Current directory: $(pwd)"
+          echo "Available files:"
+          ls -la | grep -E "test_model|data|reports|models"
+          
+          echo ""
+          echo "Running test_model.py..."
+          python test_model.py 2>&1 | tail -200
+          
+          echo ""
+          echo "=========================================="
+          echo "Test completed!"
+          echo "Generated visualizations:"
+          if [ -d "reports" ]; then
+            ls -lh reports/ 2>/dev/null || echo "No files in reports/"
+          else
+            echo "reports/ directory not found"
+          fi
+          echo "=========================================="
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+      restartPolicy: Never
+  backoffLimit: 1
+
+
+

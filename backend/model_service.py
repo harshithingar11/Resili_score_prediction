@@ -29,7 +29,8 @@ class ModelService:
         self.best_model_name = None
         
         self.models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
-        self.reports_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'reports')
+        # Reports directory - use absolute path since we're in /app/model_service.py
+        self.reports_dir = '/app/reports'
         
         self._load_models()
         self._load_metrics()
